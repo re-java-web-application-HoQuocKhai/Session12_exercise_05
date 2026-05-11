@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Danh sách Bác sĩ')}"></head>
+<body>
+
+<div th:replace="~{layout :: navbar}"></div>
+
+<div class="container">
+    
+    <!-- Alerts -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-check-circle me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 text-primary"><i class="fa-solid fa-user-doctor me-2"></i>Quản lý Bác sĩ</h4>
+            <a th:href="@{/doctors/add}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> Thêm mới
+            </a>
+        </div>
+        <div class="card-body bg-light">
+            <!-- Search Bar -->
+            <form th:action="@{/doctors}" method="get" class="row g-3 mb-4">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="fa-solid fa-search text-muted"></i></span>
+                        <input type="text" class="form-control" name="searchPhone" th:value="${searchPhone}" placeholder="Tra cứu nhanh theo số điện thoại...">
+                        <button class="btn btn-outline-secondary bg-white text-dark" type="submit">Tìm kiếm</button>
+                    </div>
+                </div>
+                <div class="col-md-7 text-end" th:if="${searchPhone != null and !searchPhone.isEmpty()}">
+                    <a th:href="@{/doctors}" class="btn btn-outline-danger"><i class="fa-solid fa-xmark"></i> Xóa tìm kiếm</a>
+                </div>
+            </form>
+
+            <div class="table-responsive bg-white">
+                <table class="table table-hover table-bordered mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width: 80px;">Avatar</th>
+                            <th>Mã BS</th>
+                            <th>Họ và Tên</th>
+                            <th>Chuyên khoa</th>
+                            <th class="text-center">Kinh nghiệm</th>
+                            <th>Số điện thoại</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="doctor : ${doctors}">
+                            <td class="text-center">
+                                <img th:if="${doctor.avatar != null and doctor.avatar != ''}" 
+                                     th:src="@{/images/{filename}(filename=${doctor.avatar})}" 
+                                     class="avatar-img" alt="Avatar">
+                            </td>
+                            <td th:text="${doctor.id}"></td>
+                            <td class="fw-bold" th:text="${doctor.name}"></td>
+                            <td><span class="badge bg-info text-dark" th:text="${doctor.specialty}"></span></td>
+                            <td class="text-center" th:text="${doctor.experienceYears} + ' năm'"></td>
+                            <td th:text="${doctor.phone}"></td>
+                            <td class="text-center">
+                                <a th:href="@{/doctors/edit/{id}(id=${doctor.id})}" class="btn btn-sm btn-outline-primary" title="Sửa thông tin">
+                                    <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(doctors)}">
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="fa-solid fa-box-open fa-2x mb-2 d-block"></i>
+                                Không tìm thấy dữ liệu bác sĩ nào.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

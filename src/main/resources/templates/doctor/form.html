@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${doctor.id == null ? 'Thêm mới Bác sĩ' : 'Cập nhật Bác sĩ'})}"></head>
+<body>
+
+<div th:replace="~{layout :: navbar}"></div>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-white border-bottom">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fa-solid fa-user-plus me-2" th:if="${doctor.id == null}"></i>
+                        <i class="fa-solid fa-user-pen me-2" th:if="${doctor.id != null}"></i>
+                        <span th:text="${doctor.id == null ? 'Thêm mới Bác sĩ' : 'Cập nhật Thông tin Bác sĩ'}"></span>
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{${doctor.id == null ? '/doctors/add' : '/doctors/edit/' + doctor.id}}" 
+                          th:object="${doctor}" method="post" enctype="multipart/form-data">
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Họ và Tên <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                                    <input type="text" class="form-control" th:field="*{name}" placeholder="Nhập họ và tên bác sĩ" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Chuyên khoa <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-stethoscope"></i></span>
+                                    <input type="text" class="form-control" th:field="*{specialty}" placeholder="Ví dụ: Răng Hàm Mặt" th:classappend="${#fields.hasErrors('specialty')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('specialty')}" th:errors="*{specialty}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Năm kinh nghiệm <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-briefcase"></i></span>
+                                    <input type="number" class="form-control" th:field="*{experienceYears}" placeholder="Số năm kinh nghiệm" th:classappend="${#fields.hasErrors('experienceYears')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
+                                    <input type="text" class="form-control" th:field="*{phone}" placeholder="Nhập 10-11 số" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Ngày vào làm việc <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-calendar-alt"></i></span>
+                                    <input type="date" class="form-control" th:field="*{joinDate}" th:classappend="${#fields.hasErrors('joinDate')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('joinDate')}" th:errors="*{joinDate}"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Địa chỉ <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-location-dot"></i></span>
+                                    <input type="text" class="form-control" th:field="*{address}" placeholder="Nhập địa chỉ phòng khám/nhà" th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Ảnh đại diện (Avatar) <span class="text-danger" th:if="${doctor.id == null}">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-image"></i></span>
+                                    <!-- Use required for add, optional for edit -->
+                                    <input type="file" class="form-control" name="avatarFile" accept="image/*" th:required="${doctor.id == null}">
+                                </div>
+                                <small class="text-muted" th:if="${doctor.id != null}">* Để trống nếu không muốn thay đổi ảnh cũ.</small>
+                                <div class="mt-2" th:if="${doctor.avatar != null and doctor.avatar != ''}">
+                                    <p class="mb-1 fw-semibold text-muted" style="font-size: 0.85rem;">Ảnh hiện tại:</p>
+                                    <img th:src="@{/images/{filename}(filename=${doctor.avatar})}" class="img-thumbnail" style="height: 100px; width: 100px; object-fit: cover;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <div class="d-flex justify-content-between">
+                            <a th:href="@{/doctors}" class="btn btn-secondary">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa-solid fa-save me-1"></i> Lưu thông tin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>
